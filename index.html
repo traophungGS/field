@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Grass Field</title>
+
+<style>
+html, body{
+    margin:0;
+    overflow:hidden;
+    background:#4caf50;
+    font-family:Arial, sans-serif;
+}
+
+/* Grass texture */
+#grass{
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle at 20% 30%, #7ed957 2px, transparent 3px),
+        radial-gradient(circle at 70% 50%, #5dbb4b 2px, transparent 3px),
+        radial-gradient(circle at 40% 80%, #89e86c 1px, transparent 2px),
+        repeating-linear-gradient(
+            90deg,
+            #4caf50 0px,
+            #4caf50 8px,
+            #57b94c 8px,
+            #57b94c 16px
+        ),
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 14px,
+            rgba(0,0,0,0.03) 15px,
+            transparent 16px
+        );
+
+    background-size:120px 120px;
+}
+
+#info{
+    position:fixed;
+    top:15px;
+    left:15px;
+    color:white;
+    font-size:20px;
+    text-shadow:0 0 5px black;
+    user-select:none;
+}
+</style>
+</head>
+<body>
+
+<div id="grass"></div>
+
+<div id="info">
+Use <b>W A S D</b> to move<br>
+X: <span id="x">0</span> |
+Y: <span id="y">0</span>
+</div>
+
+<audio id="grassSound" src="grass.mp3" loop preload="auto"></audio>
+
+<script>
+const grass = document.getElementById("grass");
+const grassSound = document.getElementById("grassSound");
+
+let x = 0;
+let y = 0;
+
+const keys = {};
+
+document.addEventListener("keydown", e=>{
+    keys[e.key.toLowerCase()] = true;
+});
+
+document.addEventListener("keyup", e=>{
+    keys[e.key.toLowerCase()] = false;
+});
+
+function update(){
+
+    const speed = 4;
+    let moving = false;
+
+    if(keys["w"]){
+        y += speed;
+        moving = true;
+    }
+
+    if(keys["s"]){
+        y -= speed;
+        moving = true;
+    }
+
+    if(keys["a"]){
+        x += speed;
+        moving = true;
+    }
+
+    if(keys["d"]){
+        x -= speed;
+        moving = true;
+    }
+
+    // Play sound effect
+    if(moving){
+        if(grassSound.paused){
+            grassSound.currentTime = 0;
+            grassSound.play().catch(()=>{});
+        }
+    }else{
+        grassSound.pause();
+        grassSound.currentTime = 0;
+    }
+
+    grass.style.backgroundPosition =
+        `${x}px ${y}px,
+         ${x}px ${y}px,
+         ${x}px ${y}px,
+         ${x}px ${y}px,
+         ${x}px ${y}px`;
+
+    document.getElementById("x").textContent = Math.round(x);
+    document.getElementById("y").textContent = Math.round(y);
+
+    requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
